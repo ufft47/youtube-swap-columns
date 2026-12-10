@@ -1,9 +1,17 @@
 // ==UserScript==
-// @name         YouTube 左右欄對調（推薦列表在左 / 播放器與留言在右）
-// @namespace    https://local/youtube-swap-columns
-// @version      1.2.5
-// @description  在 YouTube 觀看頁把右側推薦影片列表移到左邊，播放器與下方留言移到右邊。播放器下方控制列有開關按鈕（另有 Alt+Shift+Y），狀態會記住。
-// @author       local
+// @name         YouTube Swap Columns
+// @name:en      YouTube Swap Columns
+// @name:zh-TW   YouTube 左右欄對調
+// @name:zh-CN   YouTube 左右栏对调
+// @name:ja      YouTube 左右入れ替え
+// @namespace    https://github.com/ufft47/youtube-swap-columns
+// @version      1.3.0
+// @description  Move the recommendations to the left and the player with comments to the right, with a toggle button in the player controls.
+// @description:en  Move the recommendations to the left and the player with comments to the right, with a toggle button in the player controls.
+// @description:zh-TW  把右側推薦影片列表移到左邊、播放器與留言移到右邊，並在播放器控制列提供開關按鈕。
+// @description:zh-CN  把右侧推荐视频列表移到左边、播放器与留言移到右边，并在播放器控制栏提供开关按钮。
+// @description:ja  おすすめ動画を左に、プレーヤーとコメントを右に移動します。プレーヤー下部のコントロールバーに切り替えボタンを追加します。
+// @author       ufft47
 // @match        https://www.youtube.com/watch*
 // @match        https://www.youtube.com/live/*
 // @run-at       document-start
@@ -11,6 +19,11 @@
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
 // @grant        GM_unregisterMenuCommand
+// @homepageURL  https://github.com/ufft47/youtube-swap-columns
+// @supportURL   https://github.com/ufft47/youtube-swap-columns/issues
+// @updateURL    https://raw.githubusercontent.com/ufft47/youtube-swap-columns/main/youtube-swap-columns.user.js
+// @downloadURL  https://raw.githubusercontent.com/ufft47/youtube-swap-columns/main/youtube-swap-columns.user.js
+// @license      MIT
 // @noframes
 // ==/UserScript==
 
@@ -20,8 +33,6 @@
   // ---- 可調參數 ------------------------------------------------
   // 兩欄之間的間距；沿用 YouTube 自己的頁面留白變數。
   const GAP = 'var(--ytd-watch-flexy-horizontal-page-margin, 16px)';
-  // 快捷鍵：Alt+Shift+Y 切換開關（按鈕之外的另一種方式）。
-  const HOTKEY = { alt: true, shift: true, key: 'y' };
   // 第一次使用的預設狀態。
   const DEFAULT_ENABLED = true;
   // --------------------------------------------------------------
@@ -30,6 +41,45 @@
   const SETTING_KEY = 'enabled';
   const BUTTON_CLASS = 'yt-swap-toggle';
   const BUTTON_ON_CLASS = 'yt-swap-toggle-on';
+
+  // ---- i18n ----------------------------------------------------
+
+  const MESSAGES = {
+    en: {
+      on: 'Swap columns: ON (click to turn off)',
+      off: 'Swap columns: OFF (click to turn on)',
+      toastOn: 'Swap columns: ON',
+      toastOff: 'Swap columns: OFF',
+    },
+    'zh-TW': {
+      on: '左右對調：已開啟（點此關閉）',
+      off: '左右對調：已關閉（點此開啟）',
+      toastOn: '左右對調：已開啟',
+      toastOff: '左右對調：已關閉',
+    },
+    'zh-CN': {
+      on: '左右对调：已开启（点此关闭）',
+      off: '左右对调：已关闭（点此开启）',
+      toastOn: '左右对调：已开启',
+      toastOff: '左右对调：已关闭',
+    },
+    ja: {
+      on: '左右入れ替え：オン（クリックでオフ）',
+      off: '左右入れ替え：オフ（クリックでオン）',
+      toastOn: '左右入れ替え：オン',
+      toastOff: '左右入れ替え：オフ',
+    },
+  };
+
+  function detectLocale() {
+    const lang = String(navigator.language || 'en').toLowerCase();
+    if (lang.startsWith('zh-tw') || lang.startsWith('zh-hk') || lang.startsWith('zh-hant')) return 'zh-TW';
+    if (lang.startsWith('zh')) return 'zh-CN';
+    if (lang.startsWith('ja')) return 'ja';
+    return 'en';
+  }
+
+  const T = MESSAGES[detectLocale()] || MESSAGES.en;
 
   // YouTube 啟用了 Trusted Types，不能用 innerHTML 建 SVG，只能用 DOM API 組。
   const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -142,13 +192,13 @@
     if (!btn) return;
     btn.classList.toggle(BUTTON_ON_CLASS, enabled);
     btn.setAttribute('aria-pressed', String(enabled));
-    const label = enabled ? '左右對調：已開啟（點此關閉）' : '左右對調：已關閉（點此開啟）';
+    const label = enabled ? T.on : T.off;
     btn.title = label;
     btn.setAttribute('aria-label', label);
   }
 
   function mountButton() {
-    // 新版播放器把右側控制列拆成 left / right 兩組，插進 right 群組才不会在重繪時被清掉。
+    // 新版播放器把右側控制列拆成 left / right 兩組，插進 right 群組才不會在重繪時被清掉。
     const group =
       document.querySelector('#movie_player .ytp-right-controls-right') ||
       document.querySelector('#movie_player .ytp-right-controls');
@@ -170,7 +220,7 @@
       group.insertBefore(btn, group.firstChild);
       syncButton();
     } catch (error) {
-      // 播器還沒準備好或結構又改了，交給 debounce 重試。
+      // 播放器還沒準備好或結構又改了，交給 debounce 重試。
     }
   }
 
@@ -208,10 +258,7 @@
 
   function refreshMenu() {
     store.unmenu(menuId);
-    const label = enabled
-      ? '✅ 左右對調：已開啟（點此關閉）'
-      : '⛔ 左右對調：已關閉（點此開啟）';
-    menuId = store.menu(label, toggle);
+    menuId = store.menu(enabled ? T.on : T.off, toggle);
   }
 
   function toggle() {
@@ -219,7 +266,7 @@
     store.set(SETTING_KEY, enabled);
     apply();
     refreshMenu();
-    toast(enabled ? '左右對調：已開啟' : '左右對調：已關閉');
+    toast(enabled ? T.toastOn : T.toastOff);
   }
 
   // ---- 啟動 ----------------------------------------------------
@@ -231,21 +278,6 @@
   // YouTube 是 SPA，換頁時重新套用目前狀態並確保按鈕還在。
   document.addEventListener('yt-navigate-finish', () => { apply(); mountButton(); }, true);
   document.addEventListener('yt-page-data-updated', () => { apply(); mountButton(); }, true);
-
-  // 快捷鍵：Alt+Shift+Y
-  window.addEventListener('keydown', (event) => {
-    if (
-      event.altKey === HOTKEY.alt &&
-      event.shiftKey === HOTKEY.shift &&
-      !event.ctrlKey &&
-      !event.metaKey &&
-      String(event.key).toLowerCase() === HOTKEY.key
-    ) {
-      event.preventDefault();
-      event.stopPropagation();
-      toggle();
-    }
-  }, true);
 
   // DOM 變動很頻繁（YouTube 一直在重繪），用 debounce 降低查詢成本；
   // 同時負責把樣式節點與控制列按鈕補回來。
@@ -264,4 +296,3 @@
     subtree: true,
   });
 })();
-

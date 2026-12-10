@@ -1,7 +1,8 @@
-# YoutubePlug
+# YouTube Swap Columns
 
 YouTube 觀看頁的版面外掛（Tampermonkey userscript）：
 把推薦影片列表移到左邊，播放器與下方留言移到右邊，並在播放器控制列提供一顆開關按鈕。
+支援繁體中文／简体中文／日本語／English。
 
 ---
 
@@ -12,6 +13,7 @@ YouTube 觀看頁的版面外掛（Tampermonkey userscript）：
 - **狀態記憶**：開關狀態存在 Tampermonkey 儲存區，換頁、重新整理後保留。
 - **不干擾其他頁面**：只作用在觀看頁的兩欄狀態；首頁、Shorts、搜尋頁不受影響。
 - **窄窗自動讓步**：視窗太窄、YouTube 切成單欄時不介入，避免破壞原生版面。
+- **多語言介面**：按鈕提示、選單與狀態提示依瀏覽器語言顯示（繁中／简中／日文／英文）。
 
 ## 操作說明
 
@@ -32,7 +34,6 @@ YouTube 觀看頁的版面外掛（Tampermonkey userscript）：
 | 方式 | 操作 |
 | --- | --- |
 | 控制列按鈕 | 滑鼠移到播放器，點控制列上的雙向箭頭 |
-| 快捷鍵 | `Alt+Shift+Y` |
 | Tampermonkey 選單 | 點擴充圖示 → 選單項會顯示「已開啟／已關閉」 |
 
 關閉時會即時移除樣式，版面立刻回到原生，不需要重新整理。
@@ -48,8 +49,8 @@ YouTube 觀看頁的版面外掛（Tampermonkey userscript）：
 
 1. 載入期整頁遮罩／淡入（可開關），消除 F5 的左右跳動（候選，見 `docs/TODO.md`）。
 2. 側欄寬度與欄間距可調。
-3. 設定面板與快捷鍵自訂。
-4. 自動更新（`@updateURL`）。
+3. 設定面板，並提供可選的熱鍵（目前刻意不綁定熱鍵，避免與其他擴充衝突）。
+4. 自動更新（已設定 `@updateURL`，發佈到 GitHub 後生效）。
 5. Firefox / Safari 驗證。
 
 ## 目錄結構
@@ -83,7 +84,7 @@ YoutubePlug/
 - **Trusted Types 相容的 DOM API**：用 `createElementNS` 建 SVG，避開 `innerHTML` 限制
 - **MutationObserver**：處理 YouTube SPA 換頁與播放器控制列重建
 - **YouTube SPA 事件**：`yt-navigate-finish`、`yt-page-data-updated`
-- **自訂快捷鍵**：`Alt+Shift+Y`
+- **多語言**：`@name:xx` / `@description:xx` metadata 與依 `navigator.language` 切換的 UI 字串
 
 ## 實測環境
 
@@ -94,3 +95,11 @@ YoutubePlug/
 | Tampermonkey | 5.5.1（MV3） |
 
 實測數據與驗收證據見 `docs/HISTORY.md`。
+
+## 發布
+
+| 平台 | 位置 |
+| --- | --- |
+| GitHub | https://github.com/ufft47/youtube-swap-columns |
+| Greasy Fork | 待發佈（可使用 GitHub raw URL 匯入） |
+| 直接安裝 | https://raw.githubusercontent.com/ufft47/youtube-swap-columns/main/youtube-swap-columns.user.js |

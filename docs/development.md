@@ -16,7 +16,7 @@ youtube-swap-columns.user.js
 ├─ mountButton()在播放器控制列插入按鈕（Trusted Types 相容）
 ├─ syncButton() 同步按鈕的 on/off 樣式與 aria 狀態
 ├─ toggle()     切換並持久化、更新選單、顯示 toast
-└─ 事件          yt-navigate-finish / yt-page-data-updated / keydown / MutationObserver
+└─ 事件          yt-navigate-finish / yt-page-data-updated / MutationObserver
 ```
 
 ### 為什麼用 `flex-direction: row-reverse`
@@ -43,7 +43,13 @@ YouTube 的 `#columns` 是 `display: flex`，`#primary`（播放器＋留言）�
 - 狀態存在 `GM_setValue('enabled')`，跨頁與重整保留
 - 關閉時**移除 style 節點**，版面立即還原，不需重整
 - 按鈕在 `#movie_player .ytp-right-controls-right` 的第一個位置
-- 保留 `Alt+Shift+Y` 與 Tampermonkey 選單（選單文字會反映目前狀態）
+- Tampermonkey 選單的文字會反映目前狀態與瀏覽器語言
+
+### 多語言
+
+- metadata 用 `@name:zh-TW`、`@name:zh-CN`、`@name:ja`、`@description:xx`，Tampermonkey 會依語系顯示
+- UI 文字（按鈕 title / aria-label、選單、toast）集中在 `MESSAGES` 表
+- 語言判斷：`navigator.language`，`zh-TW/zh-HK/zh-Hant` → 繁中，其餘 `zh` → 简中，`ja` → 日文，其他 → 英文
 
 ## 診斷方法（可重用）
 

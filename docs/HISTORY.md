@@ -17,6 +17,7 @@
 | 20:16 | `5f9f7b2` | 1.2.3 | （已 revert）隱藏 body 直屬暫存播放器 |
 | 20:19 | `433c699` | 1.2.4 | （已 revert）隱藏所有未就位 #player |
 | 20:27 | `a756f4b` | 1.2.5 | 復原閃爍修正，內容等同 1.2.1 |
+| 23:43 | （1.3.0 提交） | 1.3.0 | 移除熱鍵、改名 YouTube Swap Columns、多語、發布準備 |
 
 ## 已完成
 
@@ -30,6 +31,7 @@
 | Trusted Types 修正（1.2.1） | 15 分 | 7 分 | 0.47 | 錯誤訊息 `Failed to set the 'innerHTML' property ... requires 'TrustedHTML'`；改用 `createElementNS` 後按鈕出現且可切換 |
 | Brave 安裝 | 8 分 | 3 分 | 0.38 | Brave 的 Tampermonkey 5.5.1 攔截成功；業主回報「正常」 |
 | 復原與收尾（1.2.5） | 10 分 | 8 分 | 0.80 | 樣式內無 `yt-swap-watch`、無 `min-width:1008px`；`html` class 為空；`row-reverse` 與按鈕仍正常 |
+| 移除熱鍵、改名、多語（1.3.0） | 15 分 | 約 12 分（不含中間閒置） | 0.80 | 程式內無 `HOTKEY`／`keydown`；metadata 含 `@name:zh-TW/zh-CN/ja`；按鈕 title 依 `navigator.language` 顯示；`node --check` 通過 |
 
 ## 被放棄的任務：F5 載入時「左 → 右」跳動
 
