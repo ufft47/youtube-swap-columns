@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube 左右欄對調（推薦列表在左 / 播放器與留言在右）
 // @namespace    https://local/youtube-swap-columns
-// @version      1.2.0
+// @version      1.2.1
 // @description  在 YouTube 觀看頁把右側推薦影片列表移到左邊，播放器與下方留言移到右邊。播放器下方控制列有開關按鈕（另有 Alt+Shift+Y），狀態會記住。
 // @author       local
 // @match        https://www.youtube.com/watch*
@@ -31,14 +31,30 @@
   const BUTTON_CLASS = 'yt-swap-toggle';
   const BUTTON_ON_CLASS = 'yt-swap-toggle-on';
 
-  const ICON = `
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M4 8h12M12 4l4 4-4 4" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M20 16H8M12 12l-4 4 4 4" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-  `;
+  // YouTube 啟用了 Trusted Types，不能用 innerHTML 建 SVG，只能用 DOM API 組。
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function buildIcon() {
+    const makePath = (d) => {
+      const path = document.createElementNS(SVG_NS, 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', 'currentColor');
+      path.setAttribute('stroke-width', '2');
+      path.setAttribute('stroke-linecap', 'round');
+      path.setAttribute('stroke-linejoin', 'round');
+      return path;
+    };
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    svg.append(
+      makePath('M4 8h12M12 4l4 4-4 4'),
+      makePath('M20 16H8M12 12l-4 4 4 4'),
+    );
+    return svg;
+  }
 
   const CSS = `
     /* 只作用在「兩欄」狀態：窄窗時 YouTube 會移除 is-two-columns_，此時不介入，
@@ -132,24 +148,30 @@
   }
 
   function mountButton() {
-    const controls = document.querySelector('#movie_player .ytp-right-controls');
-    if (!controls) return;
-    if (controls.querySelector('.' + BUTTON_CLASS)) {
+    // 新版播放器把右側控制列拆成 left / right 兩組，插進 right 群組才不会在重繪時被清掉。
+    const group =
+      document.querySelector('#movie_player .ytp-right-controls-right') ||
+      document.querySelector('#movie_player .ytp-right-controls');
+    if (!group) return;
+    if (group.querySelector('.' + BUTTON_CLASS)) {
       syncButton();
       return;
     }
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'ytp-button ' + BUTTON_CLASS;
-    btn.innerHTML = ICON;
-    btn.addEventListener('click', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      toggle();
-    });
-    // 放在整排按鈕最左邊（音量右側），不影響 YouTube 自己的按鈕順序。
-    controls.insertBefore(btn, controls.firstChild);
-    syncButton();
+    try {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ytp-button ' + BUTTON_CLASS;
+      btn.appendChild(buildIcon());
+      btn.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        toggle();
+      });
+      group.insertBefore(btn, group.firstChild);
+      syncButton();
+    } catch (error) {
+      // 播器還沒準備好或結構又改了，交給 debounce 重試。
+    }
   }
 
   // ---- 提示與選單 ----------------------------------------------
@@ -233,7 +255,7 @@
     pending = setTimeout(() => {
       pending = null;
       if (enabled && !document.getElementById(STYLE_ID)) ensureStyle();
-      if (!document.querySelector('.' + BUTTON_CLASS)) mountButton();
+      mountButton();
     }, 250);
   };
 
