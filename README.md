@@ -22,7 +22,19 @@ YouTube 觀看頁的版面外掛（Tampermonkey userscript）。
 或用另一種方式：把 `youtube-swap-columns.user.js` 拖進 Chrome 視窗，
 Tampermonkey 會顯示安裝頁，按「安裝」。
 
-## 驗證結果（2026-12-10，Chrome，視窗 1298px 寬）
+## 驗證結果
+
+### Tampermonkey 實機（2026-12-10，Chrome 158 / Tampermonkey 5.5.1 MV3）
+
+實際透過 Tampermonkey 安裝後開啟觀看頁，確認樣式是**由腳本注入**（`document.getElementById('yt-swap-columns-style')` 存在），
+不是手動注入：
+
+- `#columns` computed `flex-direction: row-reverse`
+- `#primary` x=385（右）、`#secondary` x=16（左）
+- 點左側推薦影片做 SPA 換片後，樣式節點仍在、`row-reverse` 仍生效
+- 視窗縮到 900px：YouTube 移除 `is-two-columns_`，`flex-direction` 回到 `row`，腳本不介入
+
+### 版面座標（視窗 1298px 寬）
 
 | 元素 | 對調前 | 對調後 |
 | --- | --- | --- |
