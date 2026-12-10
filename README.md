@@ -1,51 +1,96 @@
 # YoutubePlug
 
-YouTube 觀看頁的版面外掛（Tampermonkey userscript）。
+YouTube 觀看頁的版面外掛（Tampermonkey userscript）：
+把推薦影片列表移到左邊，播放器與下方留言移到右邊，並在播放器控制列提供一顆開關按鈕。
 
-## 目前功能
+---
 
-**左右欄對調**：觀看頁原本是「左邊播放器＋留言、右邊推薦影片列表」，改成
+## 功能說明
 
-- 左：推薦影片列表
-- 右：播放器與其下方的留言
+- **左右欄對調**：觀看頁原本是「左邊播放器＋留言、右邊推薦列表」，改成左邊推薦列表、右邊播放器與留言。
+- **播放器控制列按鈕**：字幕／設定／劇院／全螢幕那一排會多一顆雙向箭頭按鈕，點一下即可開啟或關閉。
+- **狀態記憶**：開關狀態存在 Tampermonkey 儲存區，換頁、重新整理後保留。
+- **不干擾其他頁面**：只作用在觀看頁的兩欄狀態；首頁、Shorts、搜尋頁不受影響。
+- **窄窗自動讓步**：視窗太窄、YouTube 切成單欄時不介入，避免破壞原生版面。
 
-只作用在 YouTube 自己的「兩欄」狀態（`ytd-watch-flexy[is-two-columns_]`）。
-視窗太窄、YouTube 自動切成單欄時不介入；首頁、Shorts、搜尋等頁面完全不受影響。
+## 操作說明
 
-## 安裝（Tampermonkey）
+### 安裝
 
-1. 在 Chrome 安裝 Tampermonkey 擴充套件（若尚未安裝）。
-2. 點工具列的 Tampermonkey 圖示 →「新增腳本」。
-3. 刪掉編輯器裡預設內容，貼上 `youtube-swap-columns.user.js` 全文。
-4. `Ctrl+S` 儲存，重新整理 YouTube 觀看頁。
+1. Chrome / Brave 安裝 [Tampermonkey](https://www.tampermonkey.net/)。
+2. Tampermonkey 儀表板 →「已安裝的腳本」→「+」新增腳本。
+3. 貼上 `youtube-swap-columns.user.js` 全文，`Ctrl+S` 儲存。
+4. 重新整理任一 YouTube 觀看頁。
 
-或用另一種方式：把 `youtube-swap-columns.user.js` 拖進 Chrome 視窗，
-Tampermonkey 會顯示安裝頁，按「安裝」。
+也可以把 `.user.js` 檔拖進瀏覽器視窗，Tampermonkey 會跳出安裝頁，按「安裝」。
 
-## 驗證結果
+> Chrome 138+ 的 MV3 版本需要開啟「允許使用者指令碼 / Allow User Scripts」
+> （`chrome://extensions` → Tampermonkey 詳細資料）。
 
-### Tampermonkey 實機（2026-12-10，Chrome 158 / Tampermonkey 5.5.1 MV3）
+### 開關
 
-實際透過 Tampermonkey 安裝後開啟觀看頁，確認樣式是**由腳本注入**（`document.getElementById('yt-swap-columns-style')` 存在），
-不是手動注入：
+| 方式 | 操作 |
+| --- | --- |
+| 控制列按鈕 | 滑鼠移到播放器，點控制列上的雙向箭頭 |
+| 快捷鍵 | `Alt+Shift+Y` |
+| Tampermonkey 選單 | 點擴充圖示 → 選單項會顯示「已開啟／已關閉」 |
 
-- `#columns` computed `flex-direction: row-reverse`
-- `#primary` x=385（右）、`#secondary` x=16（左）
-- 點左側推薦影片做 SPA 換片後，樣式節點仍在、`row-reverse` 仍生效
-- 視窗縮到 900px：YouTube 移除 `is-two-columns_`，`flex-direction` 回到 `row`，腳本不介入
+關閉時會即時移除樣式，版面立刻回到原生，不需要重新整理。
 
-### 版面座標（視窗 1298px 寬）
+## 已知限制
 
-| 元素 | 對調前 | 對調後 |
-| --- | --- | --- |
-| `#primary`（播放器＋留言） | x=16, w=902 | x=380, w=902 |
-| `#secondary`（推薦列表） | x=918, w=364 | x=16, w=364 |
-| 頁面左留白 / 兩欄間距 / 右留白 | 16 / 16 / 16 | 16 / 16 / 16 |
+- **F5 時會閃一下**：YouTube 會在 `#columns` 建立前先把真實播放器渲染在左側，之後才搬進去。
+  這是 YouTube 的載入順序，試過三種 CSS/DOM 方案都無法完全消除（詳見 `docs/HISTORY.md`）。
+- **不支援行動版**：`m.youtube.com` 版面不同。
+- **自訂間距尚未提供 UI**：目前沿用 YouTube 的 16px 留白。
 
-推薦縮圖（`yt-lockup-view-model img`）在對調前後同為 218×122、同一來源網址，
-版面沒有造成任何額外裁切。
+## 未來開發目標
 
-## 檔案
+1. 載入期整頁遮罩／淡入（可開關），消除 F5 的左右跳動（候選，見 `docs/TODO.md`）。
+2. 側欄寬度與欄間距可調。
+3. 設定面板與快捷鍵自訂。
+4. 自動更新（`@updateURL`）。
+5. Firefox / Safari 驗證。
 
-- `youtube-swap-columns.user.js` — userscript 本體
-- `README.md` — 本說明
+## 目錄結構
+
+```
+YoutubePlug/
+├─ youtube-swap-columns.user.js   # userscript 本體（唯一執行檔）
+├─ README.md                      # 本文件
+├─ docs/
+│  ├─ TODO.md                     # 進行中／已排程／候選任務（業主監控）
+│  ├─ HISTORY.md                  # 已完成與被放棄任務（估時／實際／倍率／證據）
+│  ├─ BACKLOG.md                  # 尚未排程的構想
+│  └─ development.md              # 架構、診斷方法、踩坑、驗證流程
+└─ .git/
+```
+
+## 文件地圖
+
+| 想知道 | 看哪裡 |
+| --- | --- |
+| 現在在做什麼、接下來做什麼 | `docs/TODO.md` |
+| 過去做了什麼、花多久、為什麼放棄 | `docs/HISTORY.md` |
+| 有哪些還沒排程的想法 | `docs/BACKLOG.md` |
+| 程式怎麼運作、怎麼除錯 | `docs/development.md` |
+
+## 使用的技術
+
+- **Tampermonkey userscript**（MV3 相容），`@run-at document-start`
+- **CSS Flexbox**：`#columns { flex-direction: row-reverse }` 交換兩欄
+- **GM API**：`GM_getValue` / `GM_setValue`（狀態持久化）、`GM_registerMenuCommand` / `GM_unregisterMenuCommand`（選單）
+- **Trusted Types 相容的 DOM API**：用 `createElementNS` 建 SVG，避開 `innerHTML` 限制
+- **MutationObserver**：處理 YouTube SPA 換頁與播放器控制列重建
+- **YouTube SPA 事件**：`yt-navigate-finish`、`yt-page-data-updated`
+- **自訂快捷鍵**：`Alt+Shift+Y`
+
+## 實測環境
+
+| 項目 | 版本 |
+| --- | --- |
+| Chrome | 158 |
+| Brave | 已驗證（Tampermonkey 5.5.1） |
+| Tampermonkey | 5.5.1（MV3） |
+
+實測數據與驗收證據見 `docs/HISTORY.md`。
