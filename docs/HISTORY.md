@@ -23,6 +23,7 @@
 | 00:54 | — | 1.3.1 | Greasy Fork 更新至 1.3.1，簡介改為新版 |
 | 01:21 | — | — | 排除 Greasy Fork 登入卡住：改用帳密登入，避開 Cloudflare 的 `/auth/*` 與 `?return_to=` 挑戰 |
 | 01:43 | — | — | 找出根因：Tampermonkey 腳本「Userscript+」在挑戰頁拋 SyntaxError，打斷 Turnstile |
+| 03:30 | — | — | 二分 50 個擴充，定位元兇為 Evernote Web Clipper |
 
 ## 已完成
 
@@ -41,6 +42,7 @@
 | 公開發佈（GitHub public + Greasy Fork） | 10 分 | 約 8 分 | 0.80 | GitHub repo public、匿名 HTTP 200；raw 為 1.3.1；Greasy Fork 腳本頁 610182 已更新為 1.3.1、簡介為新版 |
 | 排除 Greasy Fork 登入卡住（Cloudflare） | 15 分 | 約 25 分 | 1.67 | 重現 `/auth/github` 被挑戰（Ray ID `a67de056a8738162`）；乾淨 `/users/sign_in` 正常；改用帳密登入後成功 |
 | 找出 Chrome Cloudflare 卡住根因（TM 腳本） | 15 分 | 約 20 分 | 1.33 | console：`[Cloudflare Turnstile] Unhandled error ... Userscript+ ... Unexpected token '.'`；`cdn-cgi/trace` 兩瀏覽器 IP/UA/TLS 相同，排除網路層 |
+| 二分定位 Cloudflare 干擾擴充 | 20 分 | 約 15 分 | 0.75 | 50 個擴充二分 5 輪；單獨啟用 Evernote Web Clipper 即 `challenged=true`，全停用為 `false` |
 
 ## 被放棄的任務：F5 載入時「左 → 右」跳動
 

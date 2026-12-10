@@ -204,6 +204,17 @@ Chrome 一直卡在「正在執行安全驗證」的真正原因（console 證�
 → 同版本、同 IP 下新 profile 無挑戰，證明問題在**一般 profile 的擴充或舊 cookie**。
 可用 `chrome --user-data-dir=<temp> --remote-debugging-port=9333 --disable-extensions` 搭配 CDP 重現此對照。
 
+**最終定位（2026-12-11）**：用 `--disable-extensions-except` 對 50 個擴充做二分（每輪只啟用一半，測 `/auth/github` 是否被挑戰）：
+
+| 測試 | 結果 |
+| --- | --- |
+| 全部擴充停用 | 正常（404、無挑戰） |
+| 只啟用 **Evernote Web Clipper**（`pioclpoplcdbaefihjohnefbikjilc`） | **Cloudflare 挑戰** |
+| 其他擴充組合（不含它） | 全部正常 |
+
+→ 元兇是 **Evernote Web Clipper**。解法：停用該擴充，或把它設成「僅點擊時」。
+推測原因是它的 content script 在頁面注入 DOM／iframe，與 Cloudflare 挑戰頁的 CSP 或 Turnstile 流程衝突。
+
 ## 驗證流程（本專案標準）
 
 1. `navigate` 到 `https://www.youtube.com/watch?v=...`（`commit` 階段）
