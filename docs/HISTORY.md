@@ -22,6 +22,7 @@
 | 00:50 | — | 1.3.0 | 發佈到 GitHub（public）與 Greasy Fork（610182） |
 | 00:54 | — | 1.3.1 | Greasy Fork 更新至 1.3.1，簡介改為新版 |
 | 01:21 | — | — | 排除 Greasy Fork 登入卡住：改用帳密登入，避開 Cloudflare 的 `/auth/*` 與 `?return_to=` 挑戰 |
+| 01:43 | — | — | 找出根因：Tampermonkey 腳本「Userscript+」在挑戰頁拋 SyntaxError，打斷 Turnstile |
 
 ## 已完成
 
@@ -39,6 +40,7 @@
 | 更新發佈簡介、建立 PUBLISH 文件（1.3.1） | 5 分 | 約 5 分 | 1.00 | `docs/PUBLISH.md` 含四語名稱、可貼用簡介與步驟；metadata 四語描述同步；`node --check` 通過 |
 | 公開發佈（GitHub public + Greasy Fork） | 10 分 | 約 8 分 | 0.80 | GitHub repo public、匿名 HTTP 200；raw 為 1.3.1；Greasy Fork 腳本頁 610182 已更新為 1.3.1、簡介為新版 |
 | 排除 Greasy Fork 登入卡住（Cloudflare） | 15 分 | 約 25 分 | 1.67 | 重現 `/auth/github` 被挑戰（Ray ID `a67de056a8738162`）；乾淨 `/users/sign_in` 正常；改用帳密登入後成功 |
+| 找出 Chrome Cloudflare 卡住根因（TM 腳本） | 15 分 | 約 20 分 | 1.33 | console：`[Cloudflare Turnstile] Unhandled error ... Userscript+ ... Unexpected token '.'`；`cdn-cgi/trace` 兩瀏覽器 IP/UA/TLS 相同，排除網路層 |
 
 ## 被放棄的任務：F5 載入時「左 → 右」跳動
 

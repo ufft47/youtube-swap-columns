@@ -173,6 +173,26 @@ TM 就判定為新腳本並新增一條，舊版留在原地（版本停在舊�
 - 無痕也一樣，代表不是 Cookie／擴充問題
 - **解法：直接開乾淨的 `/users/sign_in` 並用帳號密碼登入**
 - 或用 Brave（同環境可通過）、或換網路／IP
+- 更精確的根因見下一條（Tampermonkey 腳本干擾 Turnstile）
+
+### 11. Tampermonkey 的使用者腳本會打斷 Cloudflare Turnstile
+
+Chrome 一直卡在「正在執行安全驗證」的真正原因（console 證據）：
+
+```
+[Cloudflare Turnstile] Unhandled error: Uncaught SyntaxError: Unexpected token '.'
+  at .../userscript.html?name=Userscript%2B-%3A-Show-Site-All-UserJS.user.js:71:17
+```
+
+- 該腳本（「Userscript+ : Show Site All UserJS」）在 Cloudflare 挑戰頁也會執行
+- 它拋出 `SyntaxError`，中斷 Turnstile 的 orchestrate 腳本，驗證永遠跑不完
+- 同頁還有「Super-preloader」腳本在執行（大量 log），也可能增加干擾
+- Brave 沒有這支腳本（或未啟用），所以同 IP、同 UA 卻能通過
+
+**解法**：在 Tampermonkey 停用「Userscript+ : Show Site All UserJS」，或把它的執行範圍排除 `greasyfork.org`。
+
+**判別方法**：對卡住的頁面開 console 捕捉，找 `[Cloudflare Turnstile]` 或 `userscript.html` 的錯誤。
+瀏覽器指紋、IP、UA、TLS 的比對（`cdn-cgi/trace`）在兩邊完全相同，可先排除網路層。
 
 ## 驗證流程（本專案標準）
 
