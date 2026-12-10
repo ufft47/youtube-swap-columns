@@ -143,6 +143,17 @@ DOM 操作不受影響，但 `GM_*` 在非 Tampermonkey 環境可能不存在，
 開觀看頁會自動播音。固定流程：導航用 `waitUntil: 'commit'`，
 立刻 `video.muted = true; video.pause(); video.volume = 0`，並在等待迴圈中重複設定。
 
+### 9. 改名或改 `@namespace` 會被 Tampermonkey 當成新腳本
+
+Tampermonkey 用 **`@namespace` + `@name`** 比對已安裝的腳本。
+這次從「YouTube 左右欄對調」改名為「YouTube Swap Columns」、namespace 從 `https://local/...` 改成 GitHub URL，
+TM 就判定為新腳本並新增一條，舊版留在原地（版本停在舊號）。需手動刪除舊條目。
+
+**之後的版本更新只要 `@version` 遞增、名稱與 namespace 不變，就會正常覆蓋。**
+
+另外，metadata 的 `@name:zh-TW` / `@name:zh-CN` 顯示哪一種，取決於 **Tampermonkey 自己的介面語言**，不是瀏覽器語言。
+瀏覽器是 zh-TW 但 TM 介面設成簡中時，腳本名稱會顯示簡體。
+
 ## 驗證流程（本專案標準）
 
 1. `navigate` 到 `https://www.youtube.com/watch?v=...`（`commit` 階段）
