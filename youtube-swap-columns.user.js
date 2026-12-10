@@ -5,12 +5,12 @@
 // @name:zh-CN   YouTube 左右栏对调
 // @name:ja      YouTube 左右入れ替え
 // @namespace    https://github.com/ufft47/youtube-swap-columns
-// @version      1.3.0
-// @description  Move the recommendations to the left and the player with comments to the right, with a toggle button in the player controls.
-// @description:en  Move the recommendations to the left and the player with comments to the right, with a toggle button in the player controls.
-// @description:zh-TW  把右側推薦影片列表移到左邊、播放器與留言移到右邊，並在播放器控制列提供開關按鈕。
-// @description:zh-CN  把右侧推荐视频列表移到左边、播放器与留言移到右边，并在播放器控制栏提供开关按钮。
-// @description:ja  おすすめ動画を左に、プレーヤーとコメントを右に移動します。プレーヤー下部のコントロールバーに切り替えボタンを追加します。
+// @version      1.3.1
+// @description  Move YouTube watch page recommendations to the left and the player with comments to the right, toggleable from the player controls.
+// @description:en  Move YouTube watch page recommendations to the left and the player with comments to the right, toggleable from the player controls. The choice is remembered. UI in Traditional Chinese, Simplified Chinese, Japanese and English.
+// @description:zh-TW  把 YouTube 觀看頁的推薦影片列表移到左邊、播放器與留言移到右邊，可左右互換。播放器控制列有開關按鈕，狀態會記住。支援繁中／简中／日文／英文介面。
+// @description:zh-CN  把 YouTube 观看页的推荐视频列表移到左边、播放器与留言移到右边，可左右互换。播放器控制栏有开关按钮，状态会记住。支持繁中／简中／日文／英文界面。
+// @description:ja  おすすめ動画を左に、プレーヤーとコメントを右に移動します。プレーヤー下部のコントロールバーで左右を切り替えられ、設定は保存されます。繁体字中国語・簡体字中国語・日本語・英語に対応。
 // @author       ufft47
 // @match        https://www.youtube.com/watch*
 // @match        https://www.youtube.com/live/*

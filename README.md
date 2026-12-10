@@ -1,8 +1,9 @@
 # YouTube Swap Columns
 
 YouTube 觀看頁的版面外掛（Tampermonkey userscript）：
-把推薦影片列表移到左邊，播放器與下方留言移到右邊，並在播放器控制列提供一顆開關按鈕。
-支援繁體中文／简体中文／日本語／English。
+把 YouTube 觀看頁的推薦影片列表移到左邊、播放器與留言移到右邊，可左右互換。
+播放器控制列有開關按鈕，狀態會記住。
+支援繁中／简中／日文／英文介面。
 
 ---
 
@@ -63,7 +64,8 @@ YoutubePlug/
 │  ├─ TODO.md                     # 進行中／已排程／候選任務（業主監控）
 │  ├─ HISTORY.md                  # 已完成與被放棄任務（估時／實際／倍率／證據）
 │  ├─ BACKLOG.md                  # 尚未排程的構想
-│  └─ development.md              # 架構、診斷方法、踩坑、驗證流程
+│  ├─ development.md              # 架構、診斷方法、踩坑、驗證流程
+│  └─ PUBLISH.md                  # 發佈名稱、簡介、步驟與注意事項
 └─ .git/
 ```
 
@@ -75,6 +77,7 @@ YoutubePlug/
 | 過去做了什麼、花多久、為什麼放棄 | `docs/HISTORY.md` |
 | 有哪些還沒排程的想法 | `docs/BACKLOG.md` |
 | 程式怎麼運作、怎麼除錯 | `docs/development.md` |
+| 發佈用的名稱、簡介、步驟 | `docs/PUBLISH.md` |
 
 ## 使用的技術
 
