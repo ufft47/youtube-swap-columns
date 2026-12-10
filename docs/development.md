@@ -194,6 +194,16 @@ Chrome 一直卡在「正在執行安全驗證」的真正原因（console 證�
 **判別方法**：對卡住的頁面開 console 捕捉，找 `[Cloudflare Turnstile]` 或 `userscript.html` 的錯誤。
 瀏覽器指紋、IP、UA、TLS 的比對（`cdn-cgi/trace`）在兩邊完全相同，可先排除網路層。
 
+**進階對照（2026-12-11）**：用全新 Chrome profile（`--disable-extensions`、無 cookie）開同一個網址：
+
+| 網址 | 新 profile | 一般 profile |
+| --- | --- | --- |
+| `/zh-TW/users/sign_in` | 正常 | 正常 |
+| `/zh-TW/auth/github?locale_id=188` | 正常 404、無挑戰 | 挑戰 |
+
+→ 同版本、同 IP 下新 profile 無挑戰，證明問題在**一般 profile 的擴充或舊 cookie**。
+可用 `chrome --user-data-dir=<temp> --remote-debugging-port=9333 --disable-extensions` 搭配 CDP 重現此對照。
+
 ## 驗證流程（本專案標準）
 
 1. `navigate` 到 `https://www.youtube.com/watch?v=...`（`commit` 階段）
