@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube 左右欄對調（推薦列表在左 / 播放器與留言在右）
 // @namespace    https://local/youtube-swap-columns
-// @version      1.2.4
+// @version      1.2.5
 // @description  在 YouTube 觀看頁把右側推薦影片列表移到左邊，播放器與下方留言移到右邊。播放器下方控制列有開關按鈕（另有 Alt+Shift+Y），狀態會記住。
 // @author       local
 // @match        https://www.youtube.com/watch*
@@ -57,30 +57,6 @@
   }
 
   const CSS = `
-    /* 載入期間 YouTube 會先把播放器掛在 body 或 watch-flexy 直屬的 #player，
-       等 #columns 建立後才搬進 #primary。這段過渡期先隱藏，避免看到
-       「主畫面在左、之後跳到右」。搬進 #primary 後才視為就緒。 */
-    html.yt-swap-watch:not(.yt-swap-ready) #player {
-      visibility: hidden !important;
-    }
-
-    /* 寬螢幕先套用，不等 YouTube 加上 is-two-columns_ 屬性。
-       YouTube 在 JS 升級元件後才加屬性，在那之前會先用原生方向繪製一帧，
-       造成 F5 後「先左邊、再跳到右邊」的閃爍。用媒體查詢覆蓋同一個斷點即可避免。 */
-    @media (min-width: 1008px) {
-      ytd-watch-flexy #columns {
-        flex-direction: row-reverse !important;
-      }
-      ytd-watch-flexy #primary {
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-      }
-      ytd-watch-flexy #secondary {
-        margin-left: ${GAP} !important;
-        margin-right: 0 !important;
-      }
-    }
-
     /* 只作用在「兩欄」狀態：窄窗時 YouTube 會移除 is-two-columns_，此時不介入，
        避免把已經堆疊的單欄版面攪亂。 */
     ytd-watch-flexy[is-two-columns_] #columns {
@@ -246,37 +222,15 @@
     toast(enabled ? '左右對調：已開啟' : '左右對調：已關閉');
   }
 
-  // ---- 載入期隱藏暫存播放器 ------------------------------------
-
-  // YouTube 載入時會先把播放器放進 body 直屬的 #player，等 #columns 出現才搬走。
-  // 用 html class 控制：watch 頁尚未就緒時隱藏，就緒後顯示。
-  const WATCH_PATH = /^\/(watch|live)(\/|$)/;
-
-  function syncPageClass() {
-    const root = document.documentElement;
-    if (!root) return;
-    const isWatch = WATCH_PATH.test(location.pathname);
-    root.classList.toggle('yt-swap-watch', isWatch);
-    if (!isWatch) {
-      root.classList.remove('yt-swap-ready');
-      return;
-    }
-    if (document.querySelector('ytd-watch-flexy #columns #player')) root.classList.add('yt-swap-ready');
-  }
-
   // ---- 啟動 ----------------------------------------------------
 
   apply();
-  syncPageClass();
   refreshMenu();
   mountButton();
 
-  // 保險：正常情況會由 #columns 出現觸發；若頁面異常也別讓播放器一直被藏著。
-  setTimeout(() => document.documentElement.classList.add('yt-swap-ready'), 6000);
-
   // YouTube 是 SPA，換頁時重新套用目前狀態並確保按鈕還在。
-  document.addEventListener('yt-navigate-finish', () => { apply(); syncPageClass(); mountButton(); }, true);
-  document.addEventListener('yt-page-data-updated', () => { apply(); syncPageClass(); mountButton(); }, true);
+  document.addEventListener('yt-navigate-finish', () => { apply(); mountButton(); }, true);
+  document.addEventListener('yt-page-data-updated', () => { apply(); mountButton(); }, true);
 
   // 快捷鍵：Alt+Shift+Y
   window.addEventListener('keydown', (event) => {
@@ -301,7 +255,6 @@
     pending = setTimeout(() => {
       pending = null;
       if (enabled && !document.getElementById(STYLE_ID)) ensureStyle();
-      syncPageClass();
       mountButton();
     }, 250);
   };
@@ -311,6 +264,4 @@
     subtree: true,
   });
 })();
-
-
 
