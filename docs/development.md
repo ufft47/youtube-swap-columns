@@ -154,6 +154,26 @@ TM 就判定為新腳本並新增一條，舊版留在原地（版本停在舊�
 另外，metadata 的 `@name:zh-TW` / `@name:zh-CN` 顯示哪一種，取決於 **Tampermonkey 自己的介面語言**，不是瀏覽器語言。
 瀏覽器是 zh-TW 但 TM 介面設成簡中時，腳本名稱會顯示簡體。
 
+### 10. Cloudflare 對 Greasy Fork 的 `/auth/*` 與 `?return_to=` 會挑戰
+
+2026-12-11 實測（Chrome 158）：
+
+| 網址 | Cloudflare |
+| --- | --- |
+| `/zh-TW` 首頁 | 正常 |
+| `/zh-TW/scripts` 列表 | 正常 |
+| `/zh-TW/scripts/610182-...` 腳本頁 | 正常 |
+| `/zh-TW/users/sign_in`（乾淨） | 正常 |
+| `/zh-TW/users/sign_in?return_to=...` | 挑戰 |
+| `/auth/github?locale_id=188` | 挑戰 |
+| `/auth/google_oauth2?...` | 挑戰 |
+
+- 從首頁點「登入」會加 `?return_to=`，被挑戰
+- 點 Google／GitHub 登入會走 `/auth/*`，被挑戰（一直「正在執行安全驗證」）
+- 無痕也一樣，代表不是 Cookie／擴充問題
+- **解法：直接開乾淨的 `/users/sign_in` 並用帳號密碼登入**
+- 或用 Brave（同環境可通過）、或換網路／IP
+
 ## 驗證流程（本專案標準）
 
 1. `navigate` 到 `https://www.youtube.com/watch?v=...`（`commit` 階段）

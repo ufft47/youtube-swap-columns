@@ -40,6 +40,9 @@ UI in Traditional Chinese, Simplified Chinese, Japanese and English.
 Greasy Fork 目前沒有「從 URL 匯入」，要用**檔案匯入**：
 
 1. 登入 https://greasyfork.org/zh-TW
+   - **用帳號密碼登入**：直接開 `https://greasyfork.org/zh-TW/users/sign_in`
+   - **不要**點首頁的「登入」（會帶 `?return_to=`，Cloudflare 會挑戰）
+   - **不要**用 Google／GitHub OAuth（`/auth/*` 路徑會被 Cloudflare 挑戰，一直轉圈）
 2. 右上頭像 →「發佈腳本」
 3. 選 **「檔案匯入 / Import from file」**
 4. 檔案選 `D:\dev\YoutubePlug\youtube-swap-columns.user.js`
