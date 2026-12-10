@@ -71,4 +71,4 @@ Greasy Fork 目前沒有「從 URL 匯入」，要用**檔案匯入**：
 | 日期 | 平台 | 版本 | 網址／備註 |
 | --- | --- | --- | --- |
 | 2026-12-10 | GitHub | 1.3.0 | https://github.com/ufft47/youtube-swap-columns （public） |
-| 2026-12-11 | Greasy Fork | 1.3.0 | https://greasyfork.org/zh-TW/scripts/610182-youtube-swap-columns （頁面簡介仍為舊版，待更新至 1.3.1） |
+| 2026-12-11 | Greasy Fork | 1.3.1 | https://greasyfork.org/zh-TW/scripts/610182-youtube-swap-columns |
