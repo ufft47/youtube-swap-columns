@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube 左右欄對調（推薦列表在左 / 播放器與留言在右）
 // @namespace    https://local/youtube-swap-columns
-// @version      1.2.3
+// @version      1.2.4
 // @description  在 YouTube 觀看頁把右側推薦影片列表移到左邊，播放器與下方留言移到右邊。播放器下方控制列有開關按鈕（另有 Alt+Shift+Y），狀態會記住。
 // @author       local
 // @match        https://www.youtube.com/watch*
@@ -57,9 +57,10 @@
   }
 
   const CSS = `
-    /* 載入期間 YouTube 會先把播放器放在 body 直屬的 #player，等 watch-flexy 建立後
-       才搬進 #primary。這段過渡期先隱藏，避免看到「主畫面在左、之後跳到右」。 */
-    html.yt-swap-watch:not(.yt-swap-ready) body > #player {
+    /* 載入期間 YouTube 會先把播放器掛在 body 或 watch-flexy 直屬的 #player，
+       等 #columns 建立後才搬進 #primary。這段過渡期先隱藏，避免看到
+       「主畫面在左、之後跳到右」。搬進 #primary 後才視為就緒。 */
+    html.yt-swap-watch:not(.yt-swap-ready) #player {
       visibility: hidden !important;
     }
 
@@ -260,7 +261,7 @@
       root.classList.remove('yt-swap-ready');
       return;
     }
-    if (document.querySelector('ytd-watch-flexy #columns')) root.classList.add('yt-swap-ready');
+    if (document.querySelector('ytd-watch-flexy #columns #player')) root.classList.add('yt-swap-ready');
   }
 
   // ---- 啟動 ----------------------------------------------------
@@ -310,5 +311,6 @@
     subtree: true,
   });
 })();
+
 
 
