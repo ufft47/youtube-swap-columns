@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         YouTube 左右欄對調（推薦列表在左 / 播放器與留言在右）
 // @namespace    https://local/youtube-swap-columns
-// @version      1.1.0
-// @description  在 YouTube 觀看頁把右側推薦影片列表移到左邊，播放器與下方留言移到右邊。用 Tampermonkey 選單或 Alt+Shift+Y 開關，設定會記住。
+// @version      1.2.0
+// @description  在 YouTube 觀看頁把右側推薦影片列表移到左邊，播放器與下方留言移到右邊。播放器下方控制列有開關按鈕（另有 Alt+Shift+Y），狀態會記住。
 // @author       local
 // @match        https://www.youtube.com/watch*
 // @match        https://www.youtube.com/live/*
@@ -20,7 +20,7 @@
   // ---- 可調參數 ------------------------------------------------
   // 兩欄之間的間距；沿用 YouTube 自己的頁面留白變數。
   const GAP = 'var(--ytd-watch-flexy-horizontal-page-margin, 16px)';
-  // 快捷鍵：Alt+Shift+Y 切換開關。
+  // 快捷鍵：Alt+Shift+Y 切換開關（按鈕之外的另一種方式）。
   const HOTKEY = { alt: true, shift: true, key: 'y' };
   // 第一次使用的預設狀態。
   const DEFAULT_ENABLED = true;
@@ -28,6 +28,17 @@
 
   const STYLE_ID = 'yt-swap-columns-style';
   const SETTING_KEY = 'enabled';
+  const BUTTON_CLASS = 'yt-swap-toggle';
+  const BUTTON_ON_CLASS = 'yt-swap-toggle-on';
+
+  const ICON = `
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M4 8h12M12 4l4 4-4 4" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M20 16H8M12 12l-4 4 4 4" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  `;
 
   const CSS = `
     /* 只作用在「兩欄」狀態：窄窗時 YouTube 會移除 is-two-columns_，此時不介入，
@@ -49,6 +60,22 @@
       margin-left: ${GAP} !important;
       margin-right: 0 !important;
     }
+
+    /* 播放器控制列上的開關按鈕 */
+    .${BUTTON_CLASS} {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+    }
+    .${BUTTON_CLASS} svg {
+      width: 22px;
+      height: 22px;
+      pointer-events: none;
+    }
+    .${BUTTON_CLASS}:not(.${BUTTON_ON_CLASS}) {
+      opacity: 0.45;
+    }
   `;
 
   // GM API 在非 Tampermonkey 環境（或權限未授予）可能不存在，全部包起來避免腳本整個掛掉。
@@ -68,6 +95,9 @@
   };
 
   let enabled = store.get(SETTING_KEY, DEFAULT_ENABLED) !== false;
+  let menuId = null;
+
+  // ---- 版面樣式 ------------------------------------------------
 
   function ensureStyle() {
     if (document.getElementById(STYLE_ID)) return;
@@ -86,7 +116,43 @@
   function apply() {
     if (enabled) ensureStyle();
     else removeStyle();
+    syncButton();
   }
+
+  // ---- 播放器控制列按鈕 ----------------------------------------
+
+  function syncButton() {
+    const btn = document.querySelector('.' + BUTTON_CLASS);
+    if (!btn) return;
+    btn.classList.toggle(BUTTON_ON_CLASS, enabled);
+    btn.setAttribute('aria-pressed', String(enabled));
+    const label = enabled ? '左右對調：已開啟（點此關閉）' : '左右對調：已關閉（點此開啟）';
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
+  }
+
+  function mountButton() {
+    const controls = document.querySelector('#movie_player .ytp-right-controls');
+    if (!controls) return;
+    if (controls.querySelector('.' + BUTTON_CLASS)) {
+      syncButton();
+      return;
+    }
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ytp-button ' + BUTTON_CLASS;
+    btn.innerHTML = ICON;
+    btn.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      toggle();
+    });
+    // 放在整排按鈕最左邊（音量右側），不影響 YouTube 自己的按鈕順序。
+    controls.insertBefore(btn, controls.firstChild);
+    syncButton();
+  }
+
+  // ---- 提示與選單 ----------------------------------------------
 
   function toast(message) {
     if (!document.body) return;
@@ -118,8 +184,6 @@
     }, 1600);
   }
 
-  let menuId = null;
-
   function refreshMenu() {
     store.unmenu(menuId);
     const label = enabled
@@ -136,12 +200,15 @@
     toast(enabled ? '左右對調：已開啟' : '左右對調：已關閉');
   }
 
+  // ---- 啟動 ----------------------------------------------------
+
   apply();
   refreshMenu();
+  mountButton();
 
-  // YouTube 是 SPA，換頁時重新套用目前狀態。
-  document.addEventListener('yt-navigate-finish', apply, true);
-  document.addEventListener('yt-page-data-updated', apply, true);
+  // YouTube 是 SPA，換頁時重新套用目前狀態並確保按鈕還在。
+  document.addEventListener('yt-navigate-finish', () => { apply(); mountButton(); }, true);
+  document.addEventListener('yt-page-data-updated', () => { apply(); mountButton(); }, true);
 
   // 快捷鍵：Alt+Shift+Y
   window.addEventListener('keydown', (event) => {
@@ -158,8 +225,20 @@
     }
   }, true);
 
-  // 極端情況：樣式節點被移除時補回（低頻檢查，成本可忽略）。
-  new MutationObserver(() => {
-    if (enabled && !document.getElementById(STYLE_ID)) ensureStyle();
-  }).observe(document.documentElement, { childList: true });
+  // DOM 變動很頻繁（YouTube 一直在重繪），用 debounce 降低查詢成本；
+  // 同時負責把樣式節點與控制列按鈕補回來。
+  let pending = null;
+  const scheduleCheck = () => {
+    if (pending) return;
+    pending = setTimeout(() => {
+      pending = null;
+      if (enabled && !document.getElementById(STYLE_ID)) ensureStyle();
+      if (!document.querySelector('.' + BUTTON_CLASS)) mountButton();
+    }, 250);
+  };
+
+  new MutationObserver(scheduleCheck).observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+  });
 })();
