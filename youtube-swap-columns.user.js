@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube 左右欄對調（推薦列表在左 / 播放器與留言在右）
 // @namespace    https://local/youtube-swap-columns
-// @version      1.2.1
+// @version      1.2.2
 // @description  在 YouTube 觀看頁把右側推薦影片列表移到左邊，播放器與下方留言移到右邊。播放器下方控制列有開關按鈕（另有 Alt+Shift+Y），狀態會記住。
 // @author       local
 // @match        https://www.youtube.com/watch*
@@ -57,6 +57,23 @@
   }
 
   const CSS = `
+    /* 寬螢幕先套用，不等 YouTube 加上 is-two-columns_ 屬性。
+       YouTube 在 JS 升級元件後才加屬性，在那之前會先用原生方向繪製一帧，
+       造成 F5 後「先左邊、再跳到右邊」的閃爍。用媒體查詢覆蓋同一個斷點即可避免。 */
+    @media (min-width: 1008px) {
+      ytd-watch-flexy #columns {
+        flex-direction: row-reverse !important;
+      }
+      ytd-watch-flexy #primary {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+      }
+      ytd-watch-flexy #secondary {
+        margin-left: ${GAP} !important;
+        margin-right: 0 !important;
+      }
+    }
+
     /* 只作用在「兩欄」狀態：窄窗時 YouTube 會移除 is-two-columns_，此時不介入，
        避免把已經堆疊的單欄版面攪亂。 */
     ytd-watch-flexy[is-two-columns_] #columns {
@@ -264,3 +281,4 @@
     subtree: true,
   });
 })();
+
