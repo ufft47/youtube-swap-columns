@@ -104,5 +104,5 @@ YoutubePlug/
 | 平台 | 位置 |
 | --- | --- |
 | GitHub | https://github.com/ufft47/youtube-swap-columns |
-| Greasy Fork | 待發佈（可使用 GitHub raw URL 匯入） |
+| Greasy Fork | https://greasyfork.org/zh-TW/scripts/610182-youtube-swap-columns |
 | 直接安裝 | https://raw.githubusercontent.com/ufft47/youtube-swap-columns/main/youtube-swap-columns.user.js |

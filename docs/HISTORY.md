@@ -19,6 +19,7 @@
 | 20:27 | `a756f4b` | 1.2.5 | 復原閃爍修正，內容等同 1.2.1 |
 | 23:43 | （1.3.0 提交） | 1.3.0 | 移除熱鍵、改名 YouTube Swap Columns、多語、發布準備 |
 | 00:27 | （1.3.1 提交） | 1.3.1 | 更新發佈簡介與多語描述，新增 docs/PUBLISH.md |
+| 00:50 | — | 1.3.0 | 發佈到 GitHub（public）與 Greasy Fork（610182） |
 
 ## 已完成
 
@@ -34,6 +35,7 @@
 | 復原與收尾（1.2.5） | 10 分 | 8 分 | 0.80 | 樣式內無 `yt-swap-watch`、無 `min-width:1008px`；`html` class 為空；`row-reverse` 與按鈕仍正常 |
 | 移除熱鍵、改名、多語（1.3.0） | 15 分 | 約 12 分（不含中間閒置） | 0.80 | 程式內無 `HOTKEY`／`keydown`；metadata 含 `@name:zh-TW/zh-CN/ja`；按鈕 title 依 `navigator.language` 顯示；`node --check` 通過 |
 | 更新發佈簡介、建立 PUBLISH 文件（1.3.1） | 5 分 | 約 5 分 | 1.00 | `docs/PUBLISH.md` 含四語名稱、可貼用簡介與步驟；metadata 四語描述同步；`node --check` 通過 |
+| 公開發佈（GitHub public + Greasy Fork） | 10 分 | 約 8 分 | 0.80 | GitHub repo public、匿名 HTTP 200；raw 為 1.3.1；Greasy Fork 腳本頁 610182 存在，頁面版本 1.3.0（簡介待更新） |
 
 ## 被放棄的任務：F5 載入時「左 → 右」跳動
 
