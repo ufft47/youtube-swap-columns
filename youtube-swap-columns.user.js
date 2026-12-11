@@ -5,7 +5,7 @@
 // @name:zh-CN   YouTube 左右栏对调
 // @name:ja      YouTube 左右入れ替え
 // @namespace    https://github.com/ufft47/youtube-swap-columns
-// @version      1.4.2
+// @version      1.4.3
 // @description  Move YouTube watch page recommendations to the left and the player with comments to the right, toggleable from the player controls, with a 0.5x-4x playback speed slider.
 // @description:en  Move YouTube watch page recommendations to the left and the player with comments to the right, toggleable from the player controls. Playback speed slider 0.5x-4x with hotkeys. The choice is remembered. UI in Traditional Chinese, Simplified Chinese, Japanese and English.
 // @description:zh-TW  把 YouTube 觀看頁的推薦影片列表移到左邊、播放器與留言移到右邊，可左右互換。播放器控制列有開關按鈕與 0.5x～4x 播放速度滑桿（快捷鍵 [ ]）。狀態會記住。支援繁中／简中／日文／英文介面。
@@ -45,6 +45,7 @@
   // --------------------------------------------------------------
 
   const STYLE_ID = 'yt-swap-columns-style';
+  const UI_STYLE_ID = 'yt-swap-columns-ui';
   const SETTING_KEY = 'enabled';
   const SPEED_KEY = 'speed';
   const BUTTON_CLASS = 'yt-swap-toggle';
@@ -137,7 +138,7 @@
     return svg;
   }
 
-  const CSS = `
+  const LAYOUT_CSS = `
     /* 只作用在「兩欄」狀態：窄窗時 YouTube 會移除 is-two-columns_，此時不介入，
        避免把已經堆疊的單欄版面攪亂。 */
     ytd-watch-flexy[is-two-columns_] #columns {
@@ -157,7 +158,10 @@
       margin-left: ${GAP} !important;
       margin-right: 0 !important;
     }
+  `;
 
+  // 按鈕與滑桿面板的樣式與版面開關無關，永遠注入。
+  const UI_CSS = `
     /* 播放器控制列上的開關按鈕 */
     .${BUTTON_CLASS} {
       display: flex;
@@ -268,8 +272,16 @@
     if (document.getElementById(STYLE_ID)) return;
     const style = document.createElement('style');
     style.id = STYLE_ID;
-    style.textContent = CSS;
+    style.textContent = LAYOUT_CSS;
     // document-start 時 <head> 可能還不存在；掛到 <html> 一樣有效。
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function ensureUiStyle() {
+    if (document.getElementById(UI_STYLE_ID)) return;
+    const style = document.createElement('style');
+    style.id = UI_STYLE_ID;
+    style.textContent = UI_CSS;
     (document.head || document.documentElement).appendChild(style);
   }
 
@@ -280,6 +292,7 @@
   function apply() {
     if (enabled) ensureStyle();
     else removeStyle();
+    ensureUiStyle();
     syncButton();
     syncSpeedButton();
   }
@@ -588,6 +601,7 @@
     pending = setTimeout(() => {
       pending = null;
       if (enabled && !document.getElementById(STYLE_ID)) ensureStyle();
+      ensureUiStyle();
       mountButton();
       mountSpeedButton();
     }, 250);
