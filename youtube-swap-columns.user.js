@@ -5,7 +5,7 @@
 // @name:zh-CN   YouTube 左右栏对调
 // @name:ja      YouTube 左右入れ替え
 // @namespace    https://github.com/ufft47/youtube-swap-columns
-// @version      1.4.1
+// @version      1.4.2
 // @description  Move YouTube watch page recommendations to the left and the player with comments to the right, toggleable from the player controls, with a 0.5x-4x playback speed slider.
 // @description:en  Move YouTube watch page recommendations to the left and the player with comments to the right, toggleable from the player controls. Playback speed slider 0.5x-4x with hotkeys. The choice is remembered. UI in Traditional Chinese, Simplified Chinese, Japanese and English.
 // @description:zh-TW  把 YouTube 觀看頁的推薦影片列表移到左邊、播放器與留言移到右邊，可左右互換。播放器控制列有開關按鈕與 0.5x～4x 播放速度滑桿（快捷鍵 [ ]）。狀態會記住。支援繁中／简中／日文／英文介面。
@@ -569,11 +569,11 @@
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const target = event.target;
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
-    if (event.key === ']') {
+    if (event.key === ']' || event.key === '】') {
       event.preventDefault();
       event.stopPropagation();
       stepSpeed(1);
-    } else if (event.key === '[') {
+    } else if (event.key === '[' || event.key === '【') {
       event.preventDefault();
       event.stopPropagation();
       stepSpeed(-1);
