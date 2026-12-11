@@ -5,12 +5,12 @@
 // @name:zh-CN   YouTube 左右栏对调
 // @name:ja      YouTube 左右入れ替え
 // @namespace    https://github.com/ufft47/youtube-swap-columns
-// @version      1.3.1
-// @description  Move YouTube watch page recommendations to the left and the player with comments to the right, toggleable from the player controls.
-// @description:en  Move YouTube watch page recommendations to the left and the player with comments to the right, toggleable from the player controls. The choice is remembered. UI in Traditional Chinese, Simplified Chinese, Japanese and English.
-// @description:zh-TW  把 YouTube 觀看頁的推薦影片列表移到左邊、播放器與留言移到右邊，可左右互換。播放器控制列有開關按鈕，狀態會記住。支援繁中／简中／日文／英文介面。
-// @description:zh-CN  把 YouTube 观看页的推荐视频列表移到左边、播放器与留言移到右边，可左右互换。播放器控制栏有开关按钮，状态会记住。支持繁中／简中／日文／英文界面。
-// @description:ja  おすすめ動画を左に、プレーヤーとコメントを右に移動します。プレーヤー下部のコントロールバーで左右を切り替えられ、設定は保存されます。繁体字中国語・簡体字中国語・日本語・英語に対応。
+// @version      1.4.0
+// @description  Move YouTube watch page recommendations to the left and the player with comments to the right, toggleable from the player controls, with a 0.5x-4x playback speed control.
+// @description:en  Move YouTube watch page recommendations to the left and the player with comments to the right, toggleable from the player controls. Playback speed 0.5x-4x with hotkeys. The choice is remembered. UI in Traditional Chinese, Simplified Chinese, Japanese and English.
+// @description:zh-TW  把 YouTube 觀看頁的推薦影片列表移到左邊、播放器與留言移到右邊，可左右互換。播放器控制列有開關按鈕，另有 0.5x～4x 播放速度控制（快捷鍵 [ ]）。狀態會記住。支援繁中／简中／日文／英文介面。
+// @description:zh-CN  把 YouTube 观看页的推荐视频列表移到左边、播放器与留言移到右边，可左右互换。播放器控制栏有开关按钮，另有 0.5x～4x 播放速度控制（快捷键 [ ]）。状态会记住。支持繁中／简中／日文／英文界面。
+// @description:ja  おすすめ動画を左に、プレーヤーとコメントを右に移動します。コントロールバーで切り替え可能。0.5x～4x の再生速度調整（ホットキー [ ]）付き。設定は保存されます。繁体字中国語・簡体字中国語・日本語・英語に対応。
 // @author       ufft47
 // @match        https://www.youtube.com/watch*
 // @match        https://www.youtube.com/live/*
@@ -35,12 +35,17 @@
   const GAP = 'var(--ytd-watch-flexy-horizontal-page-margin, 16px)';
   // 第一次使用的預設狀態。
   const DEFAULT_ENABLED = true;
+  // 播放速度階梯（上限 4x）。
+  const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 3.5, 4];
+  const DEFAULT_SPEED = 1;
   // --------------------------------------------------------------
 
   const STYLE_ID = 'yt-swap-columns-style';
   const SETTING_KEY = 'enabled';
+  const SPEED_KEY = 'speed';
   const BUTTON_CLASS = 'yt-swap-toggle';
   const BUTTON_ON_CLASS = 'yt-swap-toggle-on';
+  const SPEED_BTN_CLASS = 'yt-speed-toggle';
 
   // ---- i18n ----------------------------------------------------
 
@@ -50,24 +55,36 @@
       off: 'Swap columns: OFF (click to turn on)',
       toastOn: 'Swap columns: ON',
       toastOff: 'Swap columns: OFF',
+      speedLabel: 'Playback speed',
+      speedMenu: 'Playback speed (click to reset to 1x):',
+      speedToast: 'Playback speed',
     },
     'zh-TW': {
       on: '左右對調：已開啟（點此關閉）',
       off: '左右對調：已關閉（點此開啟）',
       toastOn: '左右對調：已開啟',
       toastOff: '左右對調：已關閉',
+      speedLabel: '播放速度',
+      speedMenu: '播放速度（點此重設 1x）：',
+      speedToast: '播放速度',
     },
     'zh-CN': {
       on: '左右对调：已开启（点此关闭）',
       off: '左右对调：已关闭（点此开启）',
       toastOn: '左右对调：已开启',
       toastOff: '左右对调：已关闭',
+      speedLabel: '播放速度',
+      speedMenu: '播放速度（点此重置 1x）：',
+      speedToast: '播放速度',
     },
     ja: {
       on: '左右入れ替え：オン（クリックでオフ）',
       off: '左右入れ替え：オフ（クリックでオン）',
       toastOn: '左右入れ替え：オン',
       toastOff: '左右入れ替え：オフ',
+      speedLabel: '再生速度',
+      speedMenu: '再生速度（クリックで 1x に戻す）：',
+      speedToast: '再生速度',
     },
   };
 
@@ -142,6 +159,13 @@
     .${BUTTON_CLASS}:not(.${BUTTON_ON_CLASS}) {
       opacity: 0.45;
     }
+
+    /* 播放速度按鈕（顯示目前倍率） */
+    .${SPEED_BTN_CLASS} {
+      width: 52px;
+      font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #eee;
+    }
   `;
 
   // GM API 在非 Tampermonkey 環境（或權限未授予）可能不存在，全部包起來避免腳本整個掛掉。
@@ -161,7 +185,11 @@
   };
 
   let enabled = store.get(SETTING_KEY, DEFAULT_ENABLED) !== false;
+  let speed = Number(store.get(SPEED_KEY, DEFAULT_SPEED));
+  if (!SPEEDS.includes(speed)) speed = DEFAULT_SPEED;
+
   let menuId = null;
+  let speedMenuId = null;
 
   // ---- 版面樣式 ------------------------------------------------
 
@@ -183,6 +211,7 @@
     if (enabled) ensureStyle();
     else removeStyle();
     syncButton();
+    syncSpeedButton();
   }
 
   // ---- 播放器控制列按鈕 ----------------------------------------
@@ -224,6 +253,78 @@
     }
   }
 
+  // ---- 播放速度 ------------------------------------------------
+
+  function formatSpeed(value) {
+    return (Math.round(value * 100) / 100) + 'x';
+  }
+
+  function findVideo() {
+    return document.querySelector('video.html5-main-video') || document.querySelector('video');
+  }
+
+  function applySpeed() {
+    const video = findVideo();
+    if (video && Math.abs(video.playbackRate - speed) > 0.01) {
+      try { video.playbackRate = speed; } catch { /* 少數直播不支援 */ }
+    }
+    syncSpeedButton();
+  }
+
+  function setSpeed(next) {
+    if (!SPEEDS.includes(next)) return;
+    speed = next;
+    store.set(SPEED_KEY, speed);
+    applySpeed();
+    refreshMenu();
+    toast(T.speedToast + ' ' + formatSpeed(speed));
+  }
+
+  function stepSpeed(direction) {
+    const current = SPEEDS.indexOf(speed);
+    const base = current === -1 ? SPEEDS.indexOf(DEFAULT_SPEED) : current;
+    const nextIndex = Math.max(0, Math.min(SPEEDS.length - 1, base + direction));
+    if (nextIndex === base) {
+      toast(T.speedToast + ' ' + formatSpeed(speed));
+      return;
+    }
+    setSpeed(SPEEDS[nextIndex]);
+  }
+
+  function syncSpeedButton() {
+    const btn = document.querySelector('.' + SPEED_BTN_CLASS);
+    if (!btn) return;
+    btn.textContent = formatSpeed(speed);
+    const label = T.speedLabel + ' ' + formatSpeed(speed);
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
+  }
+
+  function mountSpeedButton() {
+    const group =
+      document.querySelector('#movie_player .ytp-right-controls-right') ||
+      document.querySelector('#movie_player .ytp-right-controls');
+    if (!group) return;
+    if (group.querySelector('.' + SPEED_BTN_CLASS)) {
+      syncSpeedButton();
+      return;
+    }
+    try {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ytp-button ' + SPEED_BTN_CLASS;
+      btn.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        stepSpeed(1);
+      });
+      group.insertBefore(btn, group.firstChild);
+      syncSpeedButton();
+    } catch (error) {
+      // 播放器還沒準備好，交給 debounce 重試。
+    }
+  }
+
   // ---- 提示與選單 ----------------------------------------------
 
   function toast(message) {
@@ -258,7 +359,9 @@
 
   function refreshMenu() {
     store.unmenu(menuId);
+    store.unmenu(speedMenuId);
     menuId = store.menu(enabled ? T.on : T.off, toggle);
+    speedMenuId = store.menu(T.speedMenu + ' ' + formatSpeed(speed), () => setSpeed(DEFAULT_SPEED));
   }
 
   function toggle() {
@@ -274,10 +377,43 @@
   apply();
   refreshMenu();
   mountButton();
+  mountSpeedButton();
+  applySpeed();
 
   // YouTube 是 SPA，換頁時重新套用目前狀態並確保按鈕還在。
-  document.addEventListener('yt-navigate-finish', () => { apply(); mountButton(); }, true);
-  document.addEventListener('yt-page-data-updated', () => { apply(); mountButton(); }, true);
+  document.addEventListener('yt-navigate-finish', () => {
+    apply();
+    mountButton();
+    mountSpeedButton();
+    applySpeed();
+  }, true);
+  document.addEventListener('yt-page-data-updated', () => {
+    apply();
+    mountButton();
+    mountSpeedButton();
+    applySpeed();
+  }, true);
+
+  // 新影片載入後套用速度（YouTube 換片會把 playbackRate 重設為 1）。
+  document.addEventListener('loadeddata', (event) => {
+    if (event.target && event.target.tagName === 'VIDEO') applySpeed();
+  }, true);
+
+  // 快捷鍵：[ 降速、] 加速（輸入框內不觸發）。
+  window.addEventListener('keydown', (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const target = event.target;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+    if (event.key === ']') {
+      event.preventDefault();
+      event.stopPropagation();
+      stepSpeed(1);
+    } else if (event.key === '[') {
+      event.preventDefault();
+      event.stopPropagation();
+      stepSpeed(-1);
+    }
+  }, true);
 
   // DOM 變動很頻繁（YouTube 一直在重繪），用 debounce 降低查詢成本；
   // 同時負責把樣式節點與控制列按鈕補回來。
@@ -288,6 +424,7 @@
       pending = null;
       if (enabled && !document.getElementById(STYLE_ID)) ensureStyle();
       mountButton();
+      mountSpeedButton();
     }, 250);
   };
 
