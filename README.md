@@ -105,7 +105,7 @@ YoutubePlug/
 | 項目 | 版本 |
 | --- | --- |
 | Chrome | 158 |
-| Brave | 已驗證（Tampermonkey 5.5.1） |
+| Brave | 1.4.5、Tampermonkey 5.5.1 |
 | Tampermonkey | 5.5.1（MV3） |
 
 實測數據與驗收證據見 `docs/HISTORY.md`。
