@@ -53,6 +53,28 @@ Greasy Fork 目前沒有「從 URL 匯入」，要用**檔案匯入**：
 
 > 發佈後把網址補進本檔的「發佈紀錄」與 README。
 
+## 自動更新流程（給 AI 用，已實測）
+
+前提：Chrome 已登入 Greasy Fork（帳號密碼），且 Cloudflare 沒有卡住。
+
+1. 開新版本頁：`https://greasyfork.org/zh-TW/script_versions/new?script_id=610182`
+2. 先把要上傳的檔案**複製到 `D:\TEMP\ufft4\opencode\`**（browse 的檔案根目錄只允許這裡）
+3. `browse.upload` → selector `#code-upload` → 上傳該檔案
+4. **上傳不會自動覆蓋 textarea**，要在頁面內讀取並填入：
+   ```js
+   const file = document.querySelector('#code-upload').files[0];
+   const text = await file.text();
+   const ta = document.querySelector('textarea[name="script_version[code]"]');
+   ta.value = text;
+   ta.dispatchEvent(new Event('input', { bubbles: true }));
+   ```
+5. 填描述：`#script-version-additional-info-0`
+6. 填更新紀錄：`#script_version_changelog`
+7. 點 `input[name="commit"]`（發佈新版本）
+8. 成功後會導向 `/scripts/610182-youtube-swap-columns`，頁面版本應為新號
+
+**注意**：`browse.eval` 的函式**不會**收到 `arg` 以外的參數；要傳字串就用 `JSON.stringify` 內嵌進 expression。
+
 ## GitHub
 
 | 項目 | 值 |
@@ -76,3 +98,4 @@ Greasy Fork 目前沒有「從 URL 匯入」，要用**檔案匯入**：
 | --- | --- | --- | --- |
 | 2026-12-10 | GitHub | 1.3.0 | https://github.com/ufft47/youtube-swap-columns （public） |
 | 2026-12-11 | Greasy Fork | 1.3.1 | https://greasyfork.org/zh-TW/scripts/610182-youtube-swap-columns |
+| 2026-12-11 | Greasy Fork | 1.4.5 | 同上（自動更新流程已記錄在本檔） |

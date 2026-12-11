@@ -25,6 +25,7 @@
 | 01:43 | — | — | 找出根因：Tampermonkey 腳本「Userscript+」在挑戰頁拋 SyntaxError，打斷 Turnstile |
 | 03:30 | — | — | 二分 50 個擴充，定位元兇為 Evernote Web Clipper |
 | 19:35 | （1.4.5 提交） | 1.4.0–1.4.5 | 播放速度滑桿（0.5x–4x）、UI 樣式拆分、按鈕置中 |
+| 19:48 | — | 1.4.5 | Greasy Fork 自動更新（script_versions/new，版本頁顯示 1.4.5） |
 
 ## 已完成
 
@@ -45,6 +46,7 @@
 | 找出 Chrome Cloudflare 卡住根因（TM 腳本） | 15 分 | 約 20 分 | 1.33 | console：`[Cloudflare Turnstile] Unhandled error ... Userscript+ ... Unexpected token '.'`；`cdn-cgi/trace` 兩瀏覽器 IP/UA/TLS 相同，排除網路層 |
 | 二分定位 Cloudflare 干擾擴充 | 20 分 | 約 15 分 | 0.75 | 50 個擴充二分 5 輪；單獨啟用 Evernote Web Clipper 即 `challenged=true`，全停用為 `false` |
 | 播放速度滑桿（1.4.0–1.4.5） | 30 分 | 約 35 分（不含閒置） | 1.17 | 面板開啟、滑桿 0.5–4x 雙向、換片保持、重整記住；按鈕 hover 前後 `display:flex`、`line-height:13px`、文字置中（截圖 `speed-btn.jpg`） |
+| Greasy Fork 1.4.5 自動更新 | 10 分 | 約 6 分 | 0.60 | 上傳 `#code-upload` → 讀 `files[0].text()` 填入 textarea → 填描述/changelog → commit；版本頁顯示 1.4.5、描述已更新 |
 
 ## 被放棄的任務：F5 載入時「左 → 右」跳動
 
