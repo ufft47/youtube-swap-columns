@@ -15,7 +15,7 @@
 
 ```
 把 YouTube 觀看頁的推薦影片列表移到左邊、播放器與留言移到右邊，可左右互換。
-播放器控制列有開關按鈕，狀態會記住。
+播放器控制列有開關按鈕與 0.5x～4x 播放速度滑桿（快捷鍵 [ ]），狀態會記住。
 支援繁中／简中／日文／英文介面。
 ```
 
@@ -23,7 +23,7 @@
 
 ```
 把 YouTube 观看页的推荐视频列表移到左边、播放器与留言移到右边，可左右互换。
-播放器控制栏有开关按钮，状态会记住。
+播放器控制栏有开关按钮与 0.5x～4x 播放速度滑块（快捷键 [ ]），状态会记住。
 支持繁中／简中／日文／英文界面。
 ```
 
@@ -31,6 +31,7 @@
 
 ```
 Move YouTube watch page recommendations to the left and the player with comments to the right, toggleable from the player controls.
+Playback speed 0.5x-4x with a slider (hotkeys [ ]).
 The choice is remembered.
 UI in Traditional Chinese, Simplified Chinese, Japanese and English.
 ```
