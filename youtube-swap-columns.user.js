@@ -5,12 +5,12 @@
 // @name:zh-CN   YouTube 左右栏对调
 // @name:ja      YouTube 左右入れ替え
 // @namespace    https://github.com/ufft47/youtube-swap-columns
-// @version      1.4.5
+// @version      1.4.6
 // @description  Move YouTube watch page recommendations to the left and the player with comments to the right, toggleable from the player controls, with a 0.5x-4x playback speed slider.
-// @description:en  Move YouTube watch page recommendations to the left and the player with comments to the right, toggleable from the player controls. Playback speed slider 0.5x-4x with hotkeys. The choice is remembered. UI in Traditional Chinese, Simplified Chinese, Japanese and English.
-// @description:zh-TW  把 YouTube 觀看頁的推薦影片列表移到左邊、播放器與留言移到右邊，可左右互換。播放器控制列有開關按鈕與 0.5x～4x 播放速度滑桿（快捷鍵 [ ]）。狀態會記住。支援繁中／简中／日文／英文介面。
-// @description:zh-CN  把 YouTube 观看页的推荐视频列表移到左边、播放器与留言移到右边，可左右互换。播放器控制栏有开关按钮与 0.5x～4x 播放速度滑块（快捷键 [ ]）。状态会记住。支持繁中／简中／日文／英文界面。
-// @description:ja  おすすめ動画を左に、プレーヤーとコメントを右に移動します。コントロールバーで切り替え可能。0.5x～4x の再生速度スライダー（ホットキー [ ]）付き。設定は保存されます。繁体字中国語・簡体字中国語・日本語・英語に対応。
+// @description:en  Move YouTube watch page recommendations to the left and the player with comments to the right, toggleable from the player controls. Playback speed slider 0.5x-4x with hotkeys, plus 5-second skip buttons. The choice is remembered. UI in Traditional Chinese, Simplified Chinese, Japanese and English.
+// @description:zh-TW  把 YouTube 觀看頁的推薦影片列表移到左邊、播放器與留言移到右邊，可左右互換。播放器控制列有開關按鈕、0.5x～4x 播放速度滑桿（快捷鍵 [ ]）與 ±5 秒快轉按鈕。狀態會記住。支援繁中／简中／日文／英文介面。
+// @description:zh-CN  把 YouTube 观看页的推荐视频列表移到左边、播放器与留言移到右边，可左右互换。播放器控制栏有开关按钮、0.5x～4x 播放速度滑块（快捷键 [ ]）与 ±5 秒快进按钮。状态会记住。支持繁中／简中／日文／英文界面。
+// @description:ja  おすすめ動画を左に、プレーヤーとコメントを右に移動します。コントロールバーで切り替え可能。0.5x～4x の再生速度スライダー（ホットキー [ ]）と ±5 秒スキップボタン付き。設定は保存されます。繁体字中国語・簡体字中国語・日本語・英語に対応。
 // @author       ufft47
 // @match        https://www.youtube.com/watch*
 // @match        https://www.youtube.com/live/*
@@ -67,6 +67,8 @@
       speedToast: 'Playback speed',
       speedOpen: 'Playback speed (open slider)',
       speedClose: 'Close',
+      back5: 'Back 5 seconds',
+      forward5: 'Forward 5 seconds',
     },
     'zh-TW': {
       on: '左右對調：已開啟（點此關閉）',
@@ -78,6 +80,8 @@
       speedToast: '播放速度',
       speedOpen: '播放速度（開啟滑桿）',
       speedClose: '關閉',
+      back5: '往後 5 秒',
+      forward5: '往前 5 秒',
     },
     'zh-CN': {
       on: '左右对调：已开启（点此关闭）',
@@ -89,6 +93,8 @@
       speedToast: '播放速度',
       speedOpen: '播放速度（打开滑块）',
       speedClose: '关闭',
+      back5: '后退 5 秒',
+      forward5: '前进 5 秒',
     },
     ja: {
       on: '左右入れ替え：オン（クリックでオフ）',
@@ -100,6 +106,8 @@
       speedToast: '再生速度',
       speedOpen: '再生速度（スライダーを開く）',
       speedClose: '閉じる',
+      back5: '5 秒戻る',
+      forward5: '5 秒進む',
     },
   };
 
@@ -224,6 +232,24 @@
       margin: 0;
       accent-color: #f33;
       cursor: pointer;
+    }
+    #${PANEL_ID} .yt-seek-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    #${PANEL_ID} .yt-seek-row button {
+      flex: 1;
+      padding: 5px 0;
+      border: 0;
+      border-radius: 4px;
+      background: #3a3a3a;
+      color: #eee;
+      font: 600 12px system-ui, sans-serif;
+      cursor: pointer;
+    }
+    #${PANEL_ID} .yt-seek-row button:hover {
+      background: #505050;
     }
     #${PANEL_ID} .yt-speed-presets {
       display: flex;
@@ -359,6 +385,15 @@
     syncSpeedButton();
   }
 
+  // 往前／往後 5 秒。
+  function seekBy(seconds) {
+    const video = findVideo();
+    if (!video) return;
+    const duration = Number.isFinite(video.duration) ? video.duration : Infinity;
+    const next = Math.max(0, Math.min(duration, video.currentTime + seconds));
+    try { video.currentTime = next; } catch { /* 尚無可 seek 的片段 */ }
+  }
+
   function setSpeed(next, options = {}) {
     const value = Math.round(Number(next) / SPEED_STEP) * SPEED_STEP;
     if (!Number.isFinite(value)) return;
@@ -460,6 +495,30 @@
       setSpeed(Number(range.value), { silent: true });
     });
 
+    const seekRow = document.createElement('div');
+    seekRow.className = 'yt-seek-row';
+    const backBtn = document.createElement('button');
+    backBtn.type = 'button';
+    backBtn.textContent = '−5s';
+    backBtn.title = T.back5;
+    backBtn.setAttribute('aria-label', T.back5);
+    backBtn.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      seekBy(-5);
+    });
+    const forwardBtn = document.createElement('button');
+    forwardBtn.type = 'button';
+    forwardBtn.textContent = '+5s';
+    forwardBtn.title = T.forward5;
+    forwardBtn.setAttribute('aria-label', T.forward5);
+    forwardBtn.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      seekBy(5);
+    });
+    seekRow.append(backBtn, forwardBtn);
+
     const presets = document.createElement('div');
     presets.className = 'yt-speed-presets';
     for (const preset of PRESETS) {
@@ -474,7 +533,7 @@
       presets.appendChild(btn);
     }
 
-    box.append(head, range, presets);
+    box.append(head, range, seekRow, presets);
     player.appendChild(box);
 
     rangeInput = range;
