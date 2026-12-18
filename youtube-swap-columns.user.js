@@ -5,7 +5,7 @@
 // @name:zh-CN   YouTube 左右栏对调
 // @name:ja      YouTube 左右入れ替え
 // @namespace    https://github.com/ufft47/youtube-swap-columns
-// @version      1.4.8
+// @version      1.4.9
 // @description  Move YouTube watch page recommendations to the left and the player with comments to the right, toggleable from the player controls, with a 0.5x-4x playback speed slider.
 // @description:en  Move YouTube watch page recommendations to the left and the player with comments to the right, toggleable from the player controls. Playback speed slider 0.5x-4x with hotkeys, plus 5-second and 1-minute skip buttons. The choice is remembered. UI in Traditional Chinese, Simplified Chinese, Japanese and English.
 // @description:zh-TW  把 YouTube 觀看頁的推薦影片列表移到左邊、播放器與留言移到右邊，可左右互換。播放器控制列有開關按鈕、0.5x～4x 播放速度滑桿（快捷鍵 [ ]）與 ±5 秒、±1 分鐘快轉按鈕。狀態會記住。支援繁中／简中／日文／英文介面。
@@ -243,17 +243,18 @@
     }
     #${PANEL_ID} .yt-seek-row {
       display: flex;
-      gap: 6px;
+      gap: 4px;
       margin-top: 8px;
     }
     #${PANEL_ID} .yt-seek-row button {
       flex: 1;
+      min-width: 0;
       padding: 5px 0;
       border: 0;
       border-radius: 4px;
       background: #3a3a3a;
       color: #eee;
-      font: 600 12px system-ui, sans-serif;
+      font: 600 11px system-ui, sans-serif;
       cursor: pointer;
     }
     #${PANEL_ID} .yt-seek-row button:hover {
@@ -521,11 +522,9 @@
       }
       return row;
     };
-    const seekRow5 = makeSeekRow([
+    const seekRow = makeSeekRow([
       { label: '−5s', title: T.back5, delta: -5 },
       { label: '+5s', title: T.forward5, delta: 5 },
-    ]);
-    const seekRow1m = makeSeekRow([
       { label: '−1m', title: T.back1m, delta: -60 },
       { label: '+1m', title: T.forward1m, delta: 60 },
     ]);
@@ -544,7 +543,7 @@
       presets.appendChild(btn);
     }
 
-    box.append(head, range, seekRow5, seekRow1m, presets);
+    box.append(head, range, seekRow, presets);
     player.appendChild(box);
 
     rangeInput = range;
